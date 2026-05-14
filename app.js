@@ -6,29 +6,28 @@ require("./conn/conn");
 
 const app = express();
 
-// ============ CORS CONFIGURATION - FIXED FOR VERCEL ============
+// ============ CORS CONFIGURATION - FIXED ============
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'http://localhost:1000',
+  'https://books-heaven-frontend.vercel.app',
+  'https://books-heaven-frontend-git-main-fidahussain12s-projects.vercel.app',
+  'https://books-heaven-frontend-e1ljl99dv-fidahussain12s-projects.vercel.app',
+  'https://*.vercel.app'
+];
+
 app.use(cors({
   origin: function(origin, callback) {
     // Allow requests with no origin (like mobile apps, curl, etc)
     if (!origin) return callback(null, true);
-    
-    // List of allowed origins
-    const allowedOrigins = [
-      'http://localhost:5173',
-      'http://localhost:3000',
-      'http://localhost:1000',
-      'https://books-heaven-frontend.vercel.app',
-      'https://books-heaven-frontend-git-main-fidahussain12s-projects.vercel.app',
-      'https://books-heaven-frontend-e1ljl99dv-fidahussain12s-projects.vercel.app'
-    ];
     
     // Check if origin is allowed or contains vercel.app
     if (allowedOrigins.includes(origin) || origin.includes('vercel.app')) {
       callback(null, true);
     } else {
       console.log('CORS blocked origin:', origin);
-      // Still allow it for now (you can change to false later)
-      callback(null, true);
+      callback(null, true); // Still allow for now
     }
   },
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
