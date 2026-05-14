@@ -2,10 +2,10 @@ const router = require("express").Router();
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
-const PaymentSlip = require("./models/paymentSlip");
+const PaymentSlip = require("../models/paymentSlip"); 
 const Order = require("../models/order");
 const { authenticateToken } = require("./userAuth");
-const { sendSlipUploadNotification } = require("../utils/email"); // 🔥 ADD THIS
+const { sendSlipUploadNotification } = require("../utils/email");
 
 // Ensure upload directory exists
 const uploadDir = "./uploads/slips";
@@ -79,7 +79,7 @@ router.post("/upload-slip", authenticateToken, upload.single("slipImage"), async
       return res.status(400).json({ message: "Order ID is required" });
     }
 
-    // 🔥 POPULATE USER DETAILS FOR EMAIL
+    // POPULATE USER DETAILS FOR EMAIL
     const order = await Order.findOne({ _id: orderId, user: id }).populate("user");
     if (!order) {
       return res.status(404).json({ message: "Order not found" });
@@ -104,7 +104,7 @@ router.post("/upload-slip", authenticateToken, upload.single("slipImage"), async
 
     console.log("✅ Slip uploaded successfully");
 
-    // 🔥 SEND EMAIL NOTIFICATION TO ADMIN
+    // SEND EMAIL NOTIFICATION TO ADMIN
     console.log("📧 Sending email to admin...");
     await sendSlipUploadNotification(
       orderId,
