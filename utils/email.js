@@ -1,35 +1,21 @@
-const nodemailer = require("nodemailer");
+const axios = require("axios");
 
-console.log("🔧 Loading Brevo email utility...");
-console.log("EMAIL_USER:", process.env.EMAIL_USER);
+console.log("🔧 Loading Brevo API email utility...");
 
-// Brevo SMTP Configuration
-const transporter = nodemailer.createTransport({
-  host: "smtp-relay.brevo.com",
-  port: 587,
-  secure: false,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+const BREVO_API_KEY = process.env.EMAIL_PASS;
+const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 
-console.log("📧 Brevo email configured");
-
-// Send email to admin when user uploads payment slip
+// Send email to admin
 const sendSlipUploadNotification = async (orderId, username, totalAmount) => {
-  console.log("📧 sendSlipUploadNotification called!");
-  console.log("Order ID:", orderId);
-  console.log("Username:", username);
-  console.log("Total:", totalAmount);
+  console.log("📧 Sending email to admin via Brevo API...");
   
   try {
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: process.env.ADMIN_EMAIL,
+    const data = {
+      sender: { email: process.env.EMAIL_USER, name: "BooksHeaven" },
+      to: [{ email: process.env.ADMIN_EMAIL, name: "Admin" }],
       subject: "🔔 New Payment Slip Uploaded - BooksHeaven",
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px;">
+      htmlContent: `
+        <div style="font-family: Arial, sans-serif;">
           <h2 style="color: #eab308;">📥 New Payment Slip Uploaded</h2>
           <p><strong>Customer:</strong> ${username}</p>
           <p><strong>Order ID:</strong> ${orderId}</p>
@@ -45,28 +31,33 @@ const sendSlipUploadNotification = async (orderId, username, totalAmount) => {
       `,
     };
     
-    const info = await transporter.sendMail(mailOptions);
-    console.log("✅ Admin email sent! Message ID:", info.messageId);
+    const response = await axios.post(BREVO_API_URL, data, {
+      headers: {
+        "api-key": BREVO_API_KEY,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+      },
+    });
+    
+    console.log("✅ Admin email sent via API! Message ID:", response.data.messageId);
     return true;
   } catch (error) {
-    console.error("❌ Admin email error:", error.message);
+    console.error("❌ Email API error:", error.response?.data?.message || error.message);
     return false;
   }
 };
 
-// Send email to user when payment is verified
+// Send email to user
 const sendPaymentVerifiedEmail = async (userEmail, username, orderId) => {
-  console.log("📧 sendPaymentVerifiedEmail called!");
-  console.log("To:", userEmail);
-  console.log("Username:", username);
+  console.log("📧 Sending verification email to user via Brevo API...");
   
   try {
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: userEmail,
+    const data = {
+      sender: { email: process.env.EMAIL_USER, name: "BooksHeaven" },
+      to: [{ email: userEmail, name: username }],
       subject: "✅ Payment Verified - BooksHeaven",
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px;">
+      htmlContent: `
+        <div style="font-family: Arial, sans-serif;">
           <h2 style="color: #22c55e;">✅ Payment Verified Successfully!</h2>
           <p>Dear <strong>${username}</strong>,</p>
           <p>Your payment for order <strong>${orderId}</strong> has been verified.</p>
@@ -81,11 +72,18 @@ const sendPaymentVerifiedEmail = async (userEmail, username, orderId) => {
       `,
     };
     
-    const info = await transporter.sendMail(mailOptions);
-    console.log("✅ User email sent! Message ID:", info.messageId);
+    const response = await axios.post(BREVO_API_URL, data, {
+      headers: {
+        "api-key": BREVO_API_KEY,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+      },
+    });
+    
+    console.log("✅ User email sent via API! Message ID:", response.data.messageId);
     return true;
   } catch (error) {
-    console.error("❌ User email error:", error.message);
+    console.error("❌ User email API error:", error.response?.data?.message || error.message);
     return false;
   }
 };
