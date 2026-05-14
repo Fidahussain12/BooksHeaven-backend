@@ -1,38 +1,20 @@
-// backend/utils/email.js
 const nodemailer = require("nodemailer");
 
-console.log("🔧 Loading email utility...");
+console.log("🔧 Loading Brevo email utility...");
 console.log("EMAIL_USER:", process.env.EMAIL_USER);
-console.log("ADMIN_EMAIL:", process.env.ADMIN_EMAIL);
 
-
+// Brevo SMTP Configuration
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: "smtp-relay.brevo.com",
+  port: 587,
+  secure: false,
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
   },
-  
-  connectionTimeout: 10000, // 10 seconds
-  greetingTimeout: 10000,
-  socketTimeout: 10000,
 });
 
-
-// Just log that email is configured
-console.log("📧 Email transporter configured for:", process.env.EMAIL_USER);
-
-if (process.env.NODE_ENV !== 'production') {
-  transporter.verify((error, success) => {
-    if (error) {
-      console.error("❌ Email transporter error:", error.message);
-    } else {
-      console.log("✅ Email transporter ready!");
-    }
-  });
-} else {
-  console.log("📧 Email service configured (verification skipped for production)");
-}
+console.log("📧 Brevo email configured");
 
 // Send email to admin when user uploads payment slip
 const sendSlipUploadNotification = async (orderId, username, totalAmount) => {
@@ -41,22 +23,13 @@ const sendSlipUploadNotification = async (orderId, username, totalAmount) => {
   console.log("Username:", username);
   console.log("Total:", totalAmount);
   
-  
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    console.log("⚠️ Email not configured - skipping notification");
-    return false;
-  }
-  
   try {
-    const adminEmail = process.env.ADMIN_EMAIL;
-    console.log("Admin email:", adminEmail);
-    
     const mailOptions = {
       from: process.env.EMAIL_USER,
-      to: adminEmail,
-      subject: "🔔 New Payment Slip Uploaded - Action Required",
+      to: process.env.ADMIN_EMAIL,
+      subject: "🔔 New Payment Slip Uploaded - BooksHeaven",
       html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <div style="font-family: Arial, sans-serif; max-width: 600px;">
           <h2 style="color: #eab308;">📥 New Payment Slip Uploaded</h2>
           <p><strong>Customer:</strong> ${username}</p>
           <p><strong>Order ID:</strong> ${orderId}</p>
@@ -64,7 +37,8 @@ const sendSlipUploadNotification = async (orderId, username, totalAmount) => {
           <p><strong>Status:</strong> Pending Verification</p>
           <hr />
           <p>Please login to admin panel to verify this payment.</p>
-          <a href="${process.env.FRONTEND_URL || 'https://books-heaven-frontend.vercel.app'}/all-orders" style="background-color: #eab308; color: black; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+          <a href="https://books-heaven-frontend.vercel.app/all-orders" 
+             style="background-color: #eab308; color: black; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
             Go to Admin Panel
           </a>
         </div>
@@ -86,27 +60,23 @@ const sendPaymentVerifiedEmail = async (userEmail, username, orderId) => {
   console.log("To:", userEmail);
   console.log("Username:", username);
   
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    console.log("⚠️ Email not configured - skipping notification");
-    return false;
-  }
-  
   try {
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: userEmail,
-      subject: "✅ Payment Verified - Your Books Are Ready to Download",
+      subject: "✅ Payment Verified - BooksHeaven",
       html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #22c55e;">✅ Payment Verified Successfully</h2>
+        <div style="font-family: Arial, sans-serif; max-width: 600px;">
+          <h2 style="color: #22c55e;">✅ Payment Verified Successfully!</h2>
           <p>Dear <strong>${username}</strong>,</p>
           <p>Your payment for order <strong>${orderId}</strong> has been verified.</p>
           <p>You can now download your books from your order history.</p>
           <hr />
-          <a href="${process.env.FRONTEND_URL || 'https://books-heaven-frontend.vercel.app'}/profile/orderHistory" style="background-color: #22c55e; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+          <a href="https://books-heaven-frontend.vercel.app/profile/orderHistory" 
+             style="background-color: #22c55e; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
             📥 Download Your Books
           </a>
-          <p style="margin-top: 20px; font-size: 12px; color: #666;">Thank you for shopping with us!</p>
+          <p style="margin-top: 20px;">Thank you for shopping with us!</p>
         </div>
       `,
     };
