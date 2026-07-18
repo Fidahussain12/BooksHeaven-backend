@@ -11,10 +11,7 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3000',
   'http://localhost:1000',
-  'https://books-heaven-frontend.vercel.app',
-  'https://books-heaven-frontend-git-main-fidahussain12s-projects.vercel.app',
-  'https://books-heaven-frontend-e1ljl99dv-fidahussain12s-projects.vercel.app',
-  'https://*.vercel.app'
+  'http://books-heaven-read.vercel.app'
 ];
 
 app.use(cors({
